@@ -1,0 +1,75 @@
+# tennis_v2.py
+# Enhanced Tennis Scoring App with Sets and Match Tracking
+
+class TennisMatch:
+    def __init__(self, player1, player2, best_of=3):
+        self.player1 = player1
+        self.player2 = player2
+        self.best_of = best_of
+        self.games = {player1: 0, player2: 0}
+        self.sets = {player1: 0, player2: 0}
+        self.points = {player1: 0, player2: 0}
+        self.finished = False
+
+    def point_won_by(self, player):
+        if self.finished:
+            print("Match already finished.")
+            return
+        self.points[player] += 1
+        self._check_game_winner()
+
+    def _check_game_winner(self):
+        p1, p2 = self.points[self.player1], self.points[self.player2]
+
+        if p1 >= 4 or p2 >= 4:
+            if abs(p1 - p2) >= 2:
+                winner = self.player1 if p1 > p2 else self.player2
+                self.games[winner] += 1
+                self.points = {self.player1: 0, self.player2: 0}
+                self._check_set_winner()
+
+    def _check_set_winner(self):
+        p1, p2 = self.games[self.player1], self.games[self.player2]
+
+        if (p1 >= 6 or p2 >= 6) and abs(p1 - p2) >= 2:
+            winner = self.player1 if p1 > p2 else self.player2
+            self.sets[winner] += 1
+            self.games = {self.player1: 0, self.player2: 0}
+            print(f"Set won by {winner}")
+            self._check_match_winner()
+
+    def _check_match_winner(self):
+        sets_needed = self.best_of // 2 + 1
+        for player, won_sets in self.sets.items():
+            if won_sets >= sets_needed:
+                self.finished = True
+                print(f"🏆 Match won by {player}!")
+                break
+
+    def score(self):
+        return (f"Sets: {self.sets[self.player1]}-{self.sets[self.player2]}, "
+                f"Games: {self.games[self.player1]}-{self.games[self.player2]}, "
+                f"Points: {self._format_points()}")
+
+    def _format_points(self):
+        score_names = ["Love", "15", "30", "40"]
+        p1, p2 = self.points[self.player1], self.points[self.player2]
+        if p1 >= 3 and p2 >= 3:
+            if p1 == p2:
+                return "Deuce"
+            elif p1 == p2 + 1:
+                return f"Adv {self.player1}"
+            elif p2 == p1 + 1:
+                return f"Adv {self.player2}"
+        return f"{score_names[p1]} - {score_names[p2]}"
+
+    def reset(self):
+        self.__init__(self.player1, self.player2, self.best_of)
+
+# Example usage
+if __name__ == "__main__":
+    match = TennisMatch("Serena", "Venus")
+    match.point_won_by("Serena")
+    match.point_won_by("Venus")
+    match.point_won_by("Serena")
+    print(match.score())
